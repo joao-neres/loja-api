@@ -7,6 +7,20 @@ using LojaApi.Services;
 WebApplicationBuilder builder =
     WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://127.0.0.1:5500",
+                "http://localhost:5500"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 // Habilita os Controllers, incluindo o de conexão e o de vendas.
 builder.Services.AddControllers();
 
@@ -26,7 +40,8 @@ builder.Services.AddScoped<ProdutoService>();
 // await using libera seus recursos quando ela for encerrada.
 await using WebApplication app = builder.Build();
 
-// Disponibiliza as rotas dos Controllers registrados.
+app.UseCors("Frontend");
+
 app.MapControllers();
 
 // Inicia a API e aguarda a conclusão da inicialização.
